@@ -12,7 +12,7 @@ android {
 
     defaultConfig {
         applicationId = "com.example.poketrainer"
-        minSdk = 37
+        minSdk = 26
         targetSdk = 37
         versionCode = 1
         versionName = "1.0"
@@ -21,7 +21,11 @@ android {
     }
 
     buildTypes {
+        debug {
+            buildConfigField("String", "BASE_URL", "\"https://pokeapi.uttics.com/api/\"")
+        }
         release {
+            buildConfigField("String", "BASE_URL", "\"https://pokeapi.uttics.com/api/\"")
             optimization {
                 enable = true
                 packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")
@@ -34,6 +38,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
 
