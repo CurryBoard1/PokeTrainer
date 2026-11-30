@@ -5,13 +5,18 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
+import com.example.poketrainer.PokeTrainerApp
 import com.example.poketrainer.ui.components.PokeTrainerNavigationBar
 
 @Composable
@@ -20,6 +25,15 @@ fun PokeTrainerNavigation() {
     val backStack = rememberNavBackStack(Splash)
     val navigator = remember(backStack) { Navigator(backStack) }
     val activity = LocalActivity.current
+    val container = (LocalContext.current.applicationContext as PokeTrainerApp).container
+
+    // si se borra el token (cerrar sesion o un 401) se regresa al login
+    val isLoggedIn by container.authRepository.isLoggedIn.collectAsStateWithLifecycle(initialValue = true)
+    LaunchedEffect(isLoggedIn) {
+        if (!isLoggedIn && navigator.current !in listOf(Splash, Login, Register)) {
+            navigator.replaceAll(Login)
+        }
+    }
 
     // la barra solo sale en las 3 pestañas
     val currentTab = TopLevelDestination.entries.find { it.key == navigator.current }
