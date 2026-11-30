@@ -3,4 +3,23 @@
     <string name="nav_team">Mi equipo</string>
     <string name="nav_trainers">Entrenadores</string>
     <string name="nav_profile">Mi perfil</string>
+
+    <!-- splash -->
+    <string name="splash_title">PokéTrainer</string>
+    <string name="splash_tagline">Atrápalos, entrénalos, compártelos</string>
+    <string name="splash_checking">Revisando tu sesión...</string>
+
+    <!-- login -->
+    <string name="login_title">¡Bienvenido, entrenador!</string>
+    <string name="login_subtitle">Inicia sesión para ver tu equipo</string>
+    <string name="login_button">Iniciar sesión</string>
+    <string name="login_no_account">¿No tienes cuenta?</string>
+    <string name="login_register">Regístrate</string>
+    <string name="field_email">Email</string>
+    <string name="field_password">Contraseña</string>
+    <string name="action_show_password">Mostrar contraseña</string>
+    <string name="action_hide_password">Ocultar contraseña</string>
+    <string name="error_email_invalido">Escribe un email válido</string>
+    <string name="error_password_vacia">Escribe tu contraseña</string>
+    <string name="error_credenciales">Las credenciales proporcionadas son incorrectas.</string>
 </resources>

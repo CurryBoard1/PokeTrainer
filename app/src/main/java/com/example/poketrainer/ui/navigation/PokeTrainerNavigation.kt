@@ -18,6 +18,8 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import com.example.poketrainer.PokeTrainerApp
 import com.example.poketrainer.ui.components.PokeTrainerNavigationBar
+import com.example.poketrainer.ui.screens.auth.LoginScreen
+import com.example.poketrainer.ui.screens.splash.SplashScreen
 
 @Composable
 fun PokeTrainerNavigation() {
@@ -57,17 +59,15 @@ fun PokeTrainerNavigation() {
             entryProvider = entryProvider {
                 // TODO: cambiar cada PlaceholderScreen por la pantalla de verdad
                 entry<Splash> {
-                    PlaceholderScreen(
-                        "Splash",
-                        "Con sesion" to { navigator.replaceAll(MyPokemon) },
-                        "Sin sesion" to { navigator.replaceAll(Login) },
+                    // replaceAll para que el splash no quede atras
+                    SplashScreen(
+                        onResult = { loggedIn -> navigator.replaceAll(if (loggedIn) MyPokemon else Login) },
                     )
                 }
                 entry<Login> {
-                    PlaceholderScreen(
-                        "Iniciar sesion",
-                        "Entrar" to { navigator.replaceAll(MyPokemon) },
-                        "Registrate" to { navigator.navigate(Register) },
+                    LoginScreen(
+                        onLoggedIn = { navigator.replaceAll(MyPokemon) },
+                        onRegisterClick = { navigator.navigate(Register) },
                     )
                 }
                 entry<Register> {
