@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="error_sin_conexion">Sin conexión con el servidor. Revisa tu red o la URL.</string>
+    <string name="error_sesion_expirada">Sesión expirada, inicia sesión de nuevo</string>
+    <string name="error_sin_permiso">No tienes permiso para esta acción</string>
+    <string name="error_no_encontrado">No encontrado</string>
+    <string name="error_revisa_datos">Revisa los datos del formulario</string>
+    <string name="error_demasiados_intentos">Demasiados intentos, espera un minuto</string>
+    <string name="error_servidor">Error del servidor (%1$d)</string>
+    <string name="error_inesperado">Algo salió mal, intenta de nuevo</string>
+</resources>
