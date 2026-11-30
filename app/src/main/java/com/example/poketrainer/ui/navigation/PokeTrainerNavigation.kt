@@ -1,0 +1,117 @@
+package com.example.poketrainer.ui.navigation
+
+import androidx.activity.compose.LocalActivity
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Scaffold
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
+import androidx.navigation3.runtime.entryProvider
+import androidx.navigation3.runtime.rememberNavBackStack
+import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
+import androidx.navigation3.ui.NavDisplay
+import com.example.poketrainer.ui.components.PokeTrainerNavigationBar
+
+@Composable
+fun PokeTrainerNavigation() {
+    // se guarda solo al rotar o si android mata la app
+    val backStack = rememberNavBackStack(Splash)
+    val navigator = remember(backStack) { Navigator(backStack) }
+    val activity = LocalActivity.current
+
+    // la barra solo sale en las 3 pestañas
+    val currentTab = TopLevelDestination.entries.find { it.key == navigator.current }
+
+    Scaffold(
+        bottomBar = {
+            if (currentTab != null) {
+                PokeTrainerNavigationBar(selected = currentTab, onSelect = navigator::switchTab)
+            }
+        },
+        contentWindowInsets = WindowInsets(0),
+    ) { padding ->
+        NavDisplay(
+            backStack = backStack,
+            onBack = { if (!navigator.goBack()) activity?.finish() },
+            modifier = Modifier.padding(padding),
+            entryDecorators = listOf(
+                rememberSaveableStateHolderNavEntryDecorator(),
+                rememberViewModelStoreNavEntryDecorator(),
+            ),
+            entryProvider = entryProvider {
+                // TODO: cambiar cada PlaceholderScreen por la pantalla de verdad
+                entry<Splash> {
+                    PlaceholderScreen(
+                        "Splash",
+                        "Con sesion" to { navigator.replaceAll(MyPokemon) },
+                        "Sin sesion" to { navigator.replaceAll(Login) },
+                    )
+                }
+                entry<Login> {
+                    PlaceholderScreen(
+                        "Iniciar sesion",
+                        "Entrar" to { navigator.replaceAll(MyPokemon) },
+                        "Registrate" to { navigator.navigate(Register) },
+                    )
+                }
+                entry<Register> {
+                    PlaceholderScreen(
+                        "Registro",
+                        "Crear cuenta" to { navigator.replaceAll(MyPokemon) },
+                        "Volver" to { navigator.goBack() },
+                    )
+                }
+                entry<MyPokemon> {
+                    PlaceholderScreen(
+                        "Mi equipo",
+                        "Ver Pokemon 1" to { navigator.navigate(PokemonDetail(1)) },
+                        "Capturar" to { navigator.navigate(CreatePokemon) },
+                    )
+                }
+                entry<CreatePokemon> {
+                    PlaceholderScreen(
+                        "Capturar Pokemon",
+                        "Guardar" to { navigator.replaceTop(PokemonDetail(1)) },
+                        "Volver" to { navigator.goBack() },
+                    )
+                }
+                entry<PokemonDetail> { key ->
+                    PlaceholderScreen(
+                        "Detalle del Pokemon ${key.id}",
+                        "Editar" to { navigator.navigate(EditPokemon(key.id)) },
+                        "Ver entrenador" to { navigator.navigate(TrainerDetail(1)) },
+                        "Volver" to { navigator.goBack() },
+                    )
+                }
+                entry<EditPokemon> { key ->
+                    PlaceholderScreen(
+                        "Editar Pokemon ${key.id}",
+                        "Guardar" to { navigator.goBack() },
+                    )
+                }
+                entry<Trainers> {
+                    PlaceholderScreen(
+                        "Entrenadores",
+                        "Ver entrenador 1" to { navigator.navigate(TrainerDetail(1)) },
+                    )
+                }
+                entry<TrainerDetail> { key ->
+                    PlaceholderScreen(
+                        "Entrenador ${key.id}",
+                        "Ver Pokemon 1" to { navigator.navigate(PokemonDetail(1)) },
+                        "Editar perfil" to { navigator.switchTab(TopLevelDestination.PROFILE) },
+                        "Volver" to { navigator.goBack() },
+                    )
+                }
+                entry<Profile> {
+                    PlaceholderScreen(
+                        "Mi perfil",
+                        "Cerrar sesion" to { navigator.replaceAll(Login) },
+                    )
+                }
+            },
+        )
+    }
+}
