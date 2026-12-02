@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- mi equipo -->
+    <string name="team_title">Mi equipo</string>
+    <plurals name="team_count">
+        <item quantity="one">%d Pokémon capturado</item>
+        <item quantity="other">%d Pokémon capturados</item>
+    </plurals>
+    <string name="team_empty">Aún no has capturado ningún Pokémon</string>
+    <string name="team_capture">Capturar</string>
+    <string name="team_refresh">Recargar</string>
+    <string name="team_release_title">¿Liberar a %1$s?</string>
+    <string name="team_release_text">Se va a quitar de tu equipo y no se puede deshacer.</string>
+    <string name="team_release_confirm">Liberar</string>
+    <string name="team_released">%1$s fue liberado</string>
+</resources>

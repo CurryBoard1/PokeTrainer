@@ -20,6 +20,7 @@ import com.example.poketrainer.PokeTrainerApp
 import com.example.poketrainer.ui.components.PokeTrainerNavigationBar
 import com.example.poketrainer.ui.screens.auth.LoginScreen
 import com.example.poketrainer.ui.screens.auth.RegisterScreen
+import com.example.poketrainer.ui.screens.pokemon.PokemonListScreen
 import com.example.poketrainer.ui.screens.splash.SplashScreen
 import com.example.poketrainer.ui.screens.trainers.TrainerDetailScreen
 import com.example.poketrainer.ui.screens.trainers.TrainerListScreen
@@ -80,10 +81,9 @@ fun PokeTrainerNavigation() {
                     )
                 }
                 entry<MyPokemon> {
-                    PlaceholderScreen(
-                        "Mi equipo",
-                        "Ver Pokemon 1" to { navigator.navigate(PokemonDetail(1)) },
-                        "Capturar" to { navigator.navigate(CreatePokemon) },
+                    PokemonListScreen(
+                        onPokemonClick = { id -> navigator.navigate(PokemonDetail(id)) },
+                        onCaptureClick = { navigator.navigate(CreatePokemon) },
                     )
                 }
                 entry<CreatePokemon> {
