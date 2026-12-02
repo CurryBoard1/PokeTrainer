@@ -20,6 +20,7 @@ import com.example.poketrainer.PokeTrainerApp
 import com.example.poketrainer.ui.components.PokeTrainerNavigationBar
 import com.example.poketrainer.ui.screens.auth.LoginScreen
 import com.example.poketrainer.ui.screens.auth.RegisterScreen
+import com.example.poketrainer.ui.screens.pokemon.PokemonFormScreen
 import com.example.poketrainer.ui.screens.pokemon.PokemonListScreen
 import com.example.poketrainer.ui.screens.splash.SplashScreen
 import com.example.poketrainer.ui.screens.trainers.TrainerDetailScreen
@@ -87,10 +88,11 @@ fun PokeTrainerNavigation() {
                     )
                 }
                 entry<CreatePokemon> {
-                    PlaceholderScreen(
-                        "Capturar Pokemon",
-                        "Guardar" to { navigator.replaceTop(PokemonDetail(1)) },
-                        "Volver" to { navigator.goBack() },
+                    PokemonFormScreen(
+                        editId = null,
+                        onClose = { navigator.goBack() },
+                        // Capturar sale del back stack y atras desde el detalle regresa a Mi equipo
+                        onSaved = { id -> navigator.replaceTop(PokemonDetail(id)) },
                     )
                 }
                 entry<PokemonDetail> { key ->
@@ -102,9 +104,10 @@ fun PokeTrainerNavigation() {
                     )
                 }
                 entry<EditPokemon> { key ->
-                    PlaceholderScreen(
-                        "Editar Pokemon ${key.id}",
-                        "Guardar" to { navigator.goBack() },
+                    PokemonFormScreen(
+                        editId = key.id,
+                        onClose = { navigator.goBack() },
+                        onSaved = { navigator.goBack() },
                     )
                 }
                 entry<Trainers> {

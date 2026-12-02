@@ -13,4 +13,31 @@
     <string name="team_release_text">Se va a quitar de tu equipo y no se puede deshacer.</string>
     <string name="team_release_confirm">Liberar</string>
     <string name="team_released">%1$s fue liberado</string>
+    <!-- capturar y editar -->
+    <string name="form_capture_title">Capturar Pokémon</string>
+    <string name="form_edit_title">Editar Pokémon</string>
+    <string name="form_close">Cerrar</string>
+    <string name="form_clear">Borrar</string>
+    <string name="form_name">Nombre</string>
+    <string name="form_type">Tipo</string>
+    <string name="form_type_hint">Ej. fire o grass,poison</string>
+    <string name="form_level">Nivel</string>
+    <string name="form_pokeapi_info">El tipo y la imagen se completan solos desde PokéAPI si el Pokémon existe.</string>
+    <string name="form_modified">Modificado</string>
+    <string name="form_capture_button">Capturar</string>
+    <string name="form_save_button">Guardar cambios</string>
+    <plurals name="form_pending_changes">
+        <item quantity="one">%d cambio sin guardar</item>
+        <item quantity="other">%d cambios sin guardar</item>
+    </plurals>
+    <string name="form_level_change">%1$d → %2$d</string>
+    <string name="form_discard_title">¿Descartar cambios?</string>
+    <string name="form_discard_text">Lo que cambiaste no se va a guardar.</string>
+    <string name="form_discard_confirm">Descartar</string>
+    <string name="error_pokemon_nombre_vacio">Escribe el nombre del Pokémon</string>
+    <string name="error_tipo_vacio">Escribe el tipo del Pokémon</string>
+    <string name="error_editar_ajeno">No puedes editar un Pokémon de otro entrenador</string>
+    <string name="msg_captured">¡Capturaste a %1$s!</string>
+    <string name="msg_captured_type_updated">¡Capturaste a %1$s! Tipo actualizado desde PokéAPI</string>
+    <string name="msg_changes_saved">Cambios guardados</string>
 </resources>
