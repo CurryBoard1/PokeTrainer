@@ -40,4 +40,12 @@
     <string name="msg_captured">¡Capturaste a %1$s!</string>
     <string name="msg_captured_type_updated">¡Capturaste a %1$s! Tipo actualizado desde PokéAPI</string>
     <string name="msg_changes_saved">Cambios guardados</string>
+    <!-- detalle -->
+    <string name="detail_not_found">Este Pokémon ya no existe</string>
+    <string name="detail_edit">Editar</string>
+    <string name="detail_release">Liberar</string>
+    <string name="detail_level">Nivel</string>
+    <string name="detail_level_value">%1$d / 100</string>
+    <string name="detail_trainer">Entrenador</string>
+    <string name="detail_captured">Capturado</string>
 </resources>

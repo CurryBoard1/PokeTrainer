@@ -20,6 +20,7 @@ import com.example.poketrainer.PokeTrainerApp
 import com.example.poketrainer.ui.components.PokeTrainerNavigationBar
 import com.example.poketrainer.ui.screens.auth.LoginScreen
 import com.example.poketrainer.ui.screens.auth.RegisterScreen
+import com.example.poketrainer.ui.screens.pokemon.PokemonDetailScreen
 import com.example.poketrainer.ui.screens.pokemon.PokemonFormScreen
 import com.example.poketrainer.ui.screens.pokemon.PokemonListScreen
 import com.example.poketrainer.ui.screens.splash.SplashScreen
@@ -96,11 +97,11 @@ fun PokeTrainerNavigation() {
                     )
                 }
                 entry<PokemonDetail> { key ->
-                    PlaceholderScreen(
-                        "Detalle del Pokemon ${key.id}",
-                        "Editar" to { navigator.navigate(EditPokemon(key.id)) },
-                        "Ver entrenador" to { navigator.navigate(TrainerDetail(1)) },
-                        "Volver" to { navigator.goBack() },
+                    PokemonDetailScreen(
+                        id = key.id,
+                        onBack = { navigator.goBack() },
+                        onEdit = { id -> navigator.navigate(EditPokemon(id)) },
+                        onTrainerClick = { trainerId -> navigator.navigate(TrainerDetail(trainerId)) },
                     )
                 }
                 entry<EditPokemon> { key ->
