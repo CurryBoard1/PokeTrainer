@@ -35,4 +35,8 @@
     <string name="error_nombre_largo">El nombre no puede pasar de 255 caracteres</string>
     <string name="error_password_corta">La contraseña debe tener al menos 8 caracteres</string>
     <string name="error_password_no_coincide">Las contraseñas no coinciden</string>
+
+    <!-- entrenadores -->
+    <string name="trainers_title">Entrenadores</string>
+    <string name="trainers_empty">Todavía no hay entrenadores</string>
 </resources>
