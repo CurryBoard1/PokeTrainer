@@ -21,6 +21,7 @@ import com.example.poketrainer.ui.components.PokeTrainerNavigationBar
 import com.example.poketrainer.ui.screens.auth.LoginScreen
 import com.example.poketrainer.ui.screens.auth.RegisterScreen
 import com.example.poketrainer.ui.screens.splash.SplashScreen
+import com.example.poketrainer.ui.screens.trainers.TrainerDetailScreen
 import com.example.poketrainer.ui.screens.trainers.TrainerListScreen
 
 @Composable
@@ -112,11 +113,11 @@ fun PokeTrainerNavigation() {
                     )
                 }
                 entry<TrainerDetail> { key ->
-                    PlaceholderScreen(
-                        "Entrenador ${key.id}",
-                        "Ver Pokemon 1" to { navigator.navigate(PokemonDetail(1)) },
-                        "Editar perfil" to { navigator.switchTab(TopLevelDestination.PROFILE) },
-                        "Volver" to { navigator.goBack() },
+                    TrainerDetailScreen(
+                        id = key.id,
+                        onBack = { navigator.goBack() },
+                        onPokemonClick = { id -> navigator.navigate(PokemonDetail(id)) },
+                        onEditProfile = { navigator.switchTab(TopLevelDestination.PROFILE) },
                     )
                 }
                 entry<Profile> {

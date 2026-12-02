@@ -39,4 +39,9 @@
     <!-- entrenadores -->
     <string name="trainers_title">Entrenadores</string>
     <string name="trainers_empty">Todavía no hay entrenadores</string>
+    <string name="trainer_not_found">Entrenador no encontrado</string>
+    <string name="trainer_pokemon_label">Pokémon</string>
+    <string name="trainer_since_label">Entrenador desde</string>
+    <string name="trainer_edit_profile">Editar perfil</string>
+    <string name="trainer_team">Equipo</string>
 </resources>
