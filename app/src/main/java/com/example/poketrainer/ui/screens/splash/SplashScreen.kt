@@ -12,9 +12,6 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.CatchingPokemon
-import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -34,6 +31,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.poketrainer.R
+import com.example.poketrainer.ui.components.Pokeball
 import com.example.poketrainer.ui.theme.PokeTrainerTheme
 
 @Composable
@@ -73,13 +71,7 @@ fun SplashContent(modifier: Modifier = Modifier) {
                 color = Color.White,
                 shadowElevation = 8.dp,
             ) {
-                // TODO: cambiar por la Pokeball de Jona cuando la suba
-                Icon(
-                    imageVector = Icons.Outlined.CatchingPokemon,
-                    contentDescription = null,
-                    tint = red,
-                    modifier = Modifier.padding(24.dp),
-                )
+                Pokeball(Modifier.padding(24.dp))
             }
             Spacer(Modifier.height(28.dp))
             Text(

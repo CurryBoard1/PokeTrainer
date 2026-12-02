@@ -21,7 +21,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Email
-import androidx.compose.material.icons.outlined.CatchingPokemon
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ElevatedCard
@@ -52,6 +51,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.poketrainer.R
 import com.example.poketrainer.ui.UiText
 import com.example.poketrainer.ui.components.PasswordField
+import com.example.poketrainer.ui.components.Pokeball
 import com.example.poketrainer.ui.theme.PokeTrainerTheme
 
 @Composable
@@ -111,13 +111,7 @@ fun LoginContent(
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Surface(shape = CircleShape, color = Color.White, modifier = Modifier.size(80.dp)) {
-                    // TODO: cambiar por la Pokeball de Jona
-                    Icon(
-                        imageVector = Icons.Outlined.CatchingPokemon,
-                        contentDescription = null,
-                        tint = colors.primary,
-                        modifier = Modifier.padding(14.dp),
-                    )
+                    Pokeball(Modifier.padding(10.dp))
                 }
                 Spacer(Modifier.height(16.dp))
                 Text(
