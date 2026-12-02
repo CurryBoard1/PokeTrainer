@@ -37,6 +37,8 @@ fun PasswordField(
     enabled: Boolean = true,
     imeAction: ImeAction = ImeAction.Done,
     onImeAction: () -> Unit = {},
+    // si se pasa, reemplaza al ojo (ej. la palomita verde en confirmar contraseña)
+    trailingIcon: (@Composable () -> Unit)? = null,
 ) {
     var visible by rememberSaveable { mutableStateOf(false) }
 
@@ -46,7 +48,7 @@ fun PasswordField(
         modifier = modifier.fillMaxWidth(),
         label = { Text(label) },
         leadingIcon = { Icon(Icons.Filled.Lock, contentDescription = null) },
-        trailingIcon = {
+        trailingIcon = trailingIcon ?: {
             IconButton(onClick = { visible = !visible }) {
                 Icon(
                     imageVector = if (visible) Icons.Filled.VisibilityOff else Icons.Filled.Visibility,

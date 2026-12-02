@@ -19,6 +19,7 @@ import androidx.navigation3.ui.NavDisplay
 import com.example.poketrainer.PokeTrainerApp
 import com.example.poketrainer.ui.components.PokeTrainerNavigationBar
 import com.example.poketrainer.ui.screens.auth.LoginScreen
+import com.example.poketrainer.ui.screens.auth.RegisterScreen
 import com.example.poketrainer.ui.screens.splash.SplashScreen
 
 @Composable
@@ -71,10 +72,9 @@ fun PokeTrainerNavigation() {
                     )
                 }
                 entry<Register> {
-                    PlaceholderScreen(
-                        "Registro",
-                        "Crear cuenta" to { navigator.replaceAll(MyPokemon) },
-                        "Volver" to { navigator.goBack() },
+                    RegisterScreen(
+                        onBack = { navigator.goBack() },
+                        onRegistered = { navigator.replaceAll(MyPokemon) },
                     )
                 }
                 entry<MyPokemon> {

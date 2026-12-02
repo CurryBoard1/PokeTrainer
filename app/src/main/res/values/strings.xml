@@ -22,4 +22,17 @@
     <string name="error_email_invalido">Escribe un email válido</string>
     <string name="error_password_vacia">Escribe tu contraseña</string>
     <string name="error_credenciales">Las credenciales proporcionadas son incorrectas.</string>
+    <!-- registro -->
+    <string name="register_title">Crear cuenta</string>
+    <string name="register_hint">Únete y empieza a capturar Pokémon.</string>
+    <string name="register_button">Crear cuenta</string>
+    <string name="register_have_account">¿Ya tienes cuenta?</string>
+    <string name="register_login">Inicia sesión</string>
+    <string name="register_password_help">Mínimo 8 caracteres</string>
+    <string name="field_name">Nombre</string>
+    <string name="field_password_confirmation">Confirmar contraseña</string>
+    <string name="error_nombre_vacio">Escribe tu nombre</string>
+    <string name="error_nombre_largo">El nombre no puede pasar de 255 caracteres</string>
+    <string name="error_password_corta">La contraseña debe tener al menos 8 caracteres</string>
+    <string name="error_password_no_coincide">Las contraseñas no coinciden</string>
 </resources>
