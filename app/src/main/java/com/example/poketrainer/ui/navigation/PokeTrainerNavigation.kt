@@ -23,6 +23,7 @@ import com.example.poketrainer.ui.screens.auth.RegisterScreen
 import com.example.poketrainer.ui.screens.pokemon.PokemonDetailScreen
 import com.example.poketrainer.ui.screens.pokemon.PokemonFormScreen
 import com.example.poketrainer.ui.screens.pokemon.PokemonListScreen
+import com.example.poketrainer.ui.screens.profile.ProfileScreen
 import com.example.poketrainer.ui.screens.splash.SplashScreen
 import com.example.poketrainer.ui.screens.trainers.TrainerDetailScreen
 import com.example.poketrainer.ui.screens.trainers.TrainerListScreen
@@ -125,9 +126,9 @@ fun PokeTrainerNavigation() {
                     )
                 }
                 entry<Profile> {
-                    PlaceholderScreen(
-                        "Mi perfil",
-                        "Cerrar sesion" to { navigator.replaceAll(Login) },
+                    ProfileScreen(
+                        // se borra todo el back stack para que atras no regrese al perfil
+                        onSessionClosed = { navigator.replaceAll(Login) },
                     )
                 }
             },

@@ -15,6 +15,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -99,9 +100,16 @@ private fun MiniTeam(team: List<PokemonDto>, total: Int) {
     }
 }
 
-// circulo con las iniciales, tambien se usa en el detalle del entrenador
+// circulo con las iniciales, tambien se usa en el detalle del entrenador.
+// en Mi perfil va en primary, por eso se puede cambiar el color
 @Composable
-fun InitialsAvatar(name: String, size: Dp, modifier: Modifier = Modifier) {
+fun InitialsAvatar(
+    name: String,
+    size: Dp,
+    modifier: Modifier = Modifier,
+    containerColor: Color = MaterialTheme.colorScheme.secondary,
+    contentColor: Color = MaterialTheme.colorScheme.onSecondary,
+) {
     val initials = name.split(" ")
         .filter { it.isNotBlank() }
         .take(2)
@@ -110,8 +118,8 @@ fun InitialsAvatar(name: String, size: Dp, modifier: Modifier = Modifier) {
     Surface(
         modifier = modifier.size(size),
         shape = CircleShape,
-        color = MaterialTheme.colorScheme.secondary,
-        contentColor = MaterialTheme.colorScheme.onSecondary,
+        color = containerColor,
+        contentColor = contentColor,
     ) {
         Box(contentAlignment = Alignment.Center) {
             Text(
