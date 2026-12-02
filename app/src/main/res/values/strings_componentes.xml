@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- tipos de pokemon -->
+    <string name="type_fire">Fuego</string>
+    <string name="type_water">Agua</string>
+    <string name="type_grass">Planta</string>
+    <string name="type_electric">Eléctrico</string>
+    <string name="type_poison">Veneno</string>
+    <string name="type_normal">Normal</string>
+    <string name="type_psychic">Psíquico</string>
+    <string name="type_ice">Hielo</string>
+    <string name="type_fighting">Lucha</string>
+    <string name="type_ground">Tierra</string>
+    <string name="type_flying">Volador</string>
+    <string name="type_bug">Bicho</string>
+    <string name="type_rock">Roca</string>
+    <string name="type_ghost">Fantasma</string>
+    <string name="type_dragon">Dragón</string>
+    <string name="type_dark">Siniestro</string>
+    <string name="type_steel">Acero</string>
+    <string name="type_fairy">Hada</string>
+
+    <string name="level_badge">Nv. %1$d</string>
+    <string name="trainer_summary">%1$s · %2$d Pokémon</string>
+    <string name="trainer_no_pokemon">Aún sin Pokémon</string>
+    <string name="trainer_you">Tú</string>
+    <string name="more_count">+%1$d</string>
+
+    <string name="action_retry">Reintentar</string>
+    <string name="action_back">Volver</string>
+    <string name="action_cancel">Cancelar</string>
+    <string name="empty_capture_first">Capturar mi primer Pokémon</string>
+    <string name="field_region">Región</string>
+</resources>
