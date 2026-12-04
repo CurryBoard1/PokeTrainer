@@ -2,4 +2,12 @@
 <resources>
 
     <style name="Theme.PokeTrainer" parent="android:Theme.Material.Light.NoActionBar" />
+
+    <!-- splash del sistema (android 12+), del mismo rojo que nuestro Splash
+         para que no se vean dos pantallas de arranque distintas -->
+    <style name="Theme.PokeTrainer.Starting" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/poke_red</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+        <item name="postSplashScreenTheme">@style/Theme.PokeTrainer</item>
+    </style>
 </resources>
