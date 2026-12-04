@@ -64,7 +64,6 @@ fun PokeTrainerNavigation() {
                 rememberViewModelStoreNavEntryDecorator(),
             ),
             entryProvider = entryProvider {
-                // TODO: cambiar cada PlaceholderScreen por la pantalla de verdad
                 entry<Splash> {
                     // replaceAll para que el splash no quede atras
                     SplashScreen(
