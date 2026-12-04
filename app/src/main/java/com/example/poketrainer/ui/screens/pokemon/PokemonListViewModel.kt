@@ -18,16 +18,44 @@ import com.example.poketrainer.ui.toUiText
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 class PokemonListViewModel(private val repository: PokemonRepository) : ViewModel() {
 
     private val _uiState = MutableStateFlow<UiState<List<PokemonDto>>>(UiState.Loading)
-    val uiState: StateFlow<UiState<List<PokemonDto>>> = _uiState.asStateFlow()
+
+    // extra: filtro por tipo. null = todos
+    private val _selectedType = MutableStateFlow<String?>(null)
+    val selectedType: StateFlow<String?> = _selectedType.asStateFlow()
+
+    // la pantalla recibe la lista ya filtrada
+    val uiState: StateFlow<UiState<List<PokemonDto>>> =
+        combine(_uiState, _selectedType) { state, type ->
+            if (state is UiState.Success && type != null) {
+                UiState.Success(state.data.filter { pokemon -> pokemon.tipos.any { it.equals(type, ignoreCase = true) } })
+            } else {
+                state
+            }
+        }.stateIn(viewModelScope, SharingStarted.Eagerly, UiState.Loading)
+
+    // los tipos que hay en mi equipo, para los chips del filtro
+    val types: StateFlow<List<String>> = _uiState
+        .map { state -> (state as? UiState.Success)?.data?.flatMap { it.tipos }?.distinct()?.sorted().orEmpty() }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
+    // extra: paginacion, la api manda 15 por pagina
+    private var currentPage = 1
+    private var lastPage = 1
+    private val _isLoadingMore = MutableStateFlow(false)
+    val isLoadingMore: StateFlow<Boolean> = _isLoadingMore.asStateFlow()
 
     // el total viene de meta.total, no del tamaño de la lista,
     // porque cuando entre la paginacion solo se carga la primera pagina
@@ -69,6 +97,35 @@ class PokemonListViewModel(private val repository: PokemonRepository) : ViewMode
         }
     }
 
+    // tocar el mismo chip otra vez quita el filtro
+    fun onTypeSelected(type: String?) {
+        _selectedType.value = if (_selectedType.value == type) null else type
+    }
+
+    // se llama cuando la lista llega cerca del final
+    fun loadMore() {
+        if (_uiState.value !is UiState.Success) return
+        if (_isLoadingMore.value || currentPage >= lastPage) return
+        _isLoadingMore.value = true
+        viewModelScope.launch {
+            when (val result = repository.getMyPokemon(page = currentPage + 1)) {
+                is ApiResult.Success -> {
+                    currentPage = result.data.meta.currentPage
+                    lastPage = result.data.meta.lastPage
+                    _uiState.update { state ->
+                        if (state is UiState.Success) {
+                            UiState.Success((state.data + result.data.data).distinctBy { it.id })
+                        } else {
+                            state
+                        }
+                    }
+                }
+                is ApiResult.Error -> _messages.emit(result.toUiText())
+            }
+            _isLoadingMore.value = false
+        }
+    }
+
     fun release(pokemon: PokemonDto) {
         viewModelScope.launch {
             when (val result = repository.delete(pokemon.id)) {
@@ -84,6 +141,8 @@ class PokemonListViewModel(private val repository: PokemonRepository) : ViewMode
             is ApiResult.Success -> {
                 _uiState.value = UiState.Success(result.data.data)
                 _total.value = result.data.meta.total
+                currentPage = result.data.meta.currentPage
+                lastPage = result.data.meta.lastPage
             }
             is ApiResult.Error -> {
                 // si ya habia lista no se borra por un error al recargar

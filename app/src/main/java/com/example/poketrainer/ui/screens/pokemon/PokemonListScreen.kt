@@ -6,6 +6,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
@@ -17,7 +20,9 @@ import androidx.compose.material.icons.outlined.CatchingPokemon
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -36,6 +41,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -44,6 +51,7 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -56,7 +64,9 @@ import com.example.poketrainer.ui.components.EmptyView
 import com.example.poketrainer.ui.components.ErrorView
 import com.example.poketrainer.ui.components.LoadingView
 import com.example.poketrainer.ui.components.PokemonCard
+import com.example.poketrainer.ui.components.PokemonType
 import com.example.poketrainer.ui.theme.PokeTrainerTheme
+import kotlinx.coroutines.flow.distinctUntilChanged
 
 @Composable
 fun PokemonListScreen(
@@ -67,6 +77,9 @@ fun PokemonListScreen(
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val total by viewModel.total.collectAsStateWithLifecycle()
     val isRefreshing by viewModel.isRefreshing.collectAsStateWithLifecycle()
+    val isLoadingMore by viewModel.isLoadingMore.collectAsStateWithLifecycle()
+    val types by viewModel.types.collectAsStateWithLifecycle()
+    val selectedType by viewModel.selectedType.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     val resources = LocalResources.current
 
@@ -84,6 +97,11 @@ fun PokemonListScreen(
         onPokemonClick = onPokemonClick,
         onCaptureClick = onCaptureClick,
         onRelease = viewModel::release,
+        types = types,
+        selectedType = selectedType,
+        onTypeSelected = viewModel::onTypeSelected,
+        isLoadingMore = isLoadingMore,
+        onLoadMore = viewModel::loadMore,
     )
 }
 
@@ -99,6 +117,11 @@ fun PokemonListContent(
     onPokemonClick: (Int) -> Unit,
     onCaptureClick: () -> Unit,
     onRelease: (PokemonDto) -> Unit,
+    types: List<String> = emptyList(),
+    selectedType: String? = null,
+    onTypeSelected: (String?) -> Unit = {},
+    isLoadingMore: Boolean = false,
+    onLoadMore: () -> Unit = {},
 ) {
     val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior()
     val listState = rememberLazyListState()
@@ -154,15 +177,35 @@ fun PokemonListContent(
                 UiState.Loading -> LoadingView()
                 is UiState.Error -> ErrorView(message = state.message, onAction = onRetry)
                 is UiState.Success -> {
-                    if (state.data.isEmpty()) {
+                    if (state.data.isEmpty() && selectedType == null) {
                         EmptyView(message = stringResource(R.string.team_empty), onAction = onCaptureClick)
                     } else {
-                        TeamList(
-                            team = state.data,
-                            listState = listState,
-                            onPokemonClick = onPokemonClick,
-                            onSwipeRelease = { toRelease = it },
-                        )
+                        Column(Modifier.fillMaxSize()) {
+                            // extra: chips para filtrar por tipo (solo si hay mas de uno)
+                            if (types.size > 1) {
+                                TypeFilterRow(types = types, selected = selectedType, onSelected = onTypeSelected)
+                            }
+                            if (state.data.isEmpty()) {
+                                Text(
+                                    text = stringResource(R.string.team_filter_empty),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    textAlign = TextAlign.Center,
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(32.dp),
+                                )
+                            } else {
+                                TeamList(
+                                    team = state.data,
+                                    listState = listState,
+                                    onPokemonClick = onPokemonClick,
+                                    onSwipeRelease = { toRelease = it },
+                                    isLoadingMore = isLoadingMore,
+                                    onLoadMore = onLoadMore,
+                                )
+                            }
+                        }
                     }
                 }
             }
@@ -190,7 +233,21 @@ private fun TeamList(
     listState: LazyListState,
     onPokemonClick: (Int) -> Unit,
     onSwipeRelease: (PokemonDto) -> Unit,
+    isLoadingMore: Boolean = false,
+    onLoadMore: () -> Unit = {},
 ) {
+    // cuando faltan 3 o menos para el final se pide la siguiente pagina
+    val currentOnLoadMore by rememberUpdatedState(onLoadMore)
+    LaunchedEffect(listState) {
+        snapshotFlow {
+            val info = listState.layoutInfo
+            val last = info.visibleItemsInfo.lastOrNull()?.index ?: 0
+            info.totalItemsCount > 0 && last >= info.totalItemsCount - 3
+        }
+            .distinctUntilChanged()
+            .collect { nearEnd -> if (nearEnd) currentOnLoadMore() }
+    }
+
     LazyColumn(
         state = listState,
         // abajo se deja espacio para que el FAB no tape la ultima tarjeta
@@ -200,6 +257,38 @@ private fun TeamList(
     ) {
         items(team, key = { it.id }) { pokemon ->
             SwipeToReleaseItem(pokemon, onPokemonClick, onSwipeRelease)
+        }
+        if (isLoadingMore) {
+            item(key = "cargando-mas") {
+                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator(Modifier.size(28.dp))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun TypeFilterRow(types: List<String>, selected: String?, onSelected: (String?) -> Unit) {
+    LazyRow(
+        contentPadding = PaddingValues(horizontal = 16.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = Modifier.padding(bottom = 8.dp),
+    ) {
+        item(key = "todos") {
+            FilterChip(
+                selected = selected == null,
+                onClick = { onSelected(null) },
+                label = { Text(stringResource(R.string.team_filter_all)) },
+            )
+        }
+        items(types, key = { it }) { type ->
+            val label = PokemonType.fromApi(type)?.let { stringResource(it.label) } ?: type
+            FilterChip(
+                selected = selected == type,
+                onClick = { onSelected(type) },
+                label = { Text(label) },
+            )
         }
     }
 }
