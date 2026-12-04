@@ -17,6 +17,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -27,7 +29,30 @@ class TrainerListViewModel(
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow<UiState<List<TrainerDto>>>(UiState.Loading)
-    val uiState: StateFlow<UiState<List<TrainerDto>>> = _uiState.asStateFlow()
+
+    // extra: busqueda por nombre o region (se filtra aqui, sin llamar a la api)
+    private val _query = MutableStateFlow("")
+    val query: StateFlow<String> = _query.asStateFlow()
+
+    val uiState: StateFlow<UiState<List<TrainerDto>>> =
+        combine(_uiState, _query) { state, query ->
+            val text = query.trim()
+            if (state is UiState.Success && text.isNotEmpty()) {
+                UiState.Success(
+                    state.data.filter {
+                        it.name.contains(text, ignoreCase = true) || it.region.contains(text, ignoreCase = true)
+                    },
+                )
+            } else {
+                state
+            }
+        }.stateIn(viewModelScope, SharingStarted.Eagerly, UiState.Loading)
+
+    // extra: paginacion de 15 en 15
+    private var currentPage = 1
+    private var lastPage = 1
+    private val _isLoadingMore = MutableStateFlow(false)
+    val isLoadingMore: StateFlow<Boolean> = _isLoadingMore.asStateFlow()
 
     // mi id, para ponerle la etiqueta "Tu" a mi tarjeta
     val myId: StateFlow<Int?> = tokenManager.trainerId
@@ -60,9 +85,38 @@ class TrainerListViewModel(
         }
     }
 
+    fun onQueryChange(value: String) {
+        _query.value = value
+    }
+
+    fun loadMore() {
+        if (_uiState.value !is UiState.Success) return
+        if (_isLoadingMore.value || currentPage >= lastPage) return
+        _isLoadingMore.value = true
+        viewModelScope.launch {
+            val result = repository.getTrainers(page = currentPage + 1)
+            if (result is ApiResult.Success) {
+                currentPage = result.data.meta.currentPage
+                lastPage = result.data.meta.lastPage
+                _uiState.update { state ->
+                    if (state is UiState.Success) {
+                        UiState.Success((state.data + result.data.data).distinctBy { it.id })
+                    } else {
+                        state
+                    }
+                }
+            }
+            _isLoadingMore.value = false
+        }
+    }
+
     private suspend fun fetch() {
         when (val result = repository.getTrainers(page = 1)) {
-            is ApiResult.Success -> _uiState.value = UiState.Success(result.data.data)
+            is ApiResult.Success -> {
+                currentPage = result.data.meta.currentPage
+                lastPage = result.data.meta.lastPage
+                _uiState.value = UiState.Success(result.data.data)
+            }
             is ApiResult.Error -> {
                 // si ya habia lista no se borra por un error al recargar
                 if (_uiState.value !is UiState.Success) _uiState.value = result.toUiState()

@@ -44,4 +44,10 @@
     <string name="trainer_since_label">Entrenador desde</string>
     <string name="trainer_edit_profile">Editar perfil</string>
     <string name="trainer_team">Equipo</string>
+    <!-- extras: busqueda y filtros -->
+    <string name="trainers_search_hint">Buscar por nombre o región</string>
+    <string name="trainers_search_clear">Borrar búsqueda</string>
+    <string name="trainers_no_results">No hay entrenadores que coincidan con \"%1$s\"</string>
+    <string name="team_filter_all">Todos</string>
+    <string name="team_filter_empty">No tienes Pokémon de ese tipo en lo que se ha cargado</string>
 </resources>
