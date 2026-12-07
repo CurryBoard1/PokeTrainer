@@ -55,7 +55,11 @@ fun RegionDropdown(
             },
             trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded) },
             isError = errorText != null,
-            supportingText = errorText?.let { { Text(it) } },
+            supportingText = if (errorText != null) {
+                { Text(errorText) }
+            } else {
+                null
+            },
             singleLine = true,
             modifier = Modifier
                 .fillMaxWidth()

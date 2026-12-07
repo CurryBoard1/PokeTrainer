@@ -1,4 +1,4 @@
-package com.example.poketrainer.ui.screens.auth
+ package com.example.poketrainer.ui.screens.auth
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column

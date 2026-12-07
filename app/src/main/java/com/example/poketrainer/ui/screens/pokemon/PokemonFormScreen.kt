@@ -203,7 +203,11 @@ private fun FormFields(
             singleLine = true,
             enabled = enabled,
             isError = nombreError != null,
-            supportingText = nombreSupport?.let { { Text(it) } },
+            supportingText = if (nombreSupport != null) {
+                { Text(nombreSupport) }
+            } else {
+                null
+            },
             trailingIcon = {
                 if (state.nombre.isNotEmpty() && enabled) {
                     IconButton(onClick = { onNombreChange("") }) {
@@ -226,7 +230,11 @@ private fun FormFields(
                 singleLine = true,
                 enabled = enabled,
                 isError = tipoError != null,
-                supportingText = tipoSupport?.let { { Text(it) } },
+                supportingText = if (tipoSupport != null) {
+                    { Text(tipoSupport) }
+                } else {
+                    null
+                },
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                 modifier = Modifier.fillMaxWidth(),
             )

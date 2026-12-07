@@ -219,7 +219,11 @@ private fun ProfileForm(
             singleLine = true,
             enabled = enabled,
             isError = nameError != null,
-            supportingText = nameError?.let { { Text(it) } },
+            supportingText = if (nameError != null) {
+                { Text(nameError) }
+            } else {
+                null
+            },
             modifier = Modifier.fillMaxWidth(),
         )
         OutlinedTextField(
@@ -229,7 +233,11 @@ private fun ProfileForm(
             singleLine = true,
             enabled = enabled,
             isError = emailError != null,
-            supportingText = emailError?.let { { Text(it) } },
+            supportingText = if (emailError != null) {
+                { Text(emailError) }
+            } else {
+                null
+            },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
             modifier = Modifier.fillMaxWidth(),
         )
