@@ -49,7 +49,6 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.poketrainer.R
-import com.example.poketrainer.ui.UiText
 import com.example.poketrainer.ui.components.PasswordField
 import com.example.poketrainer.ui.components.Pokeball
 import com.example.poketrainer.ui.theme.PokeTrainerTheme
@@ -87,9 +86,9 @@ fun LoginContent(
 ) {
     val focusManager = LocalFocusManager.current
     val colors = MaterialTheme.colorScheme
-    val emailError = state.fieldErrors["email"]?.asString()
-    val passwordError = state.fieldErrors["password"]?.asString()
-    val generalError = state.errorMessage?.asString()
+    val emailError = state.fieldErrors["email"]
+    val passwordError = state.fieldErrors["password"]
+    val generalError = state.errorMessage
 
     Column(
         modifier = Modifier
@@ -217,7 +216,7 @@ private fun LoginPreview() {
             state = LoginUiState(
                 email = "ash@example.com",
                 password = "pikachu1",
-                errorMessage = UiText.Res(R.string.error_credenciales),
+                errorMessage = "Las credenciales proporcionadas son incorrectas.",
             ),
             onEmailChange = {},
             onPasswordChange = {},

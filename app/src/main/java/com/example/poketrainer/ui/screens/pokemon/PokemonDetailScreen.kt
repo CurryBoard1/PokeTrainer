@@ -54,7 +54,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -87,10 +86,17 @@ fun PokemonDetailScreen(
     val isOwner by viewModel.isOwner.collectAsStateWithLifecycle()
     val released by viewModel.released.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
-    val resources = LocalResources.current
 
     LaunchedEffect(Unit) {
-        viewModel.messages.collect { snackbarHostState.showSnackbar(it.asString(resources)) }
+        viewModel.messages.collect { snackbarHostState.showSnackbar(it) }
+    }
+    // el mensaje que dejo Capturar o Editar al cerrarse
+    LaunchedEffect(Unit) {
+        val pending = PokemonMessages.pending
+        if (pending != null) {
+            PokemonMessages.pending = null
+            snackbarHostState.showSnackbar(pending)
+        }
     }
     LaunchedEffect(released) {
         if (released) onBack()
@@ -121,7 +127,7 @@ fun PokemonDetailContent(
     onTrainerClick: (Int) -> Unit,
 ) {
     var confirmRelease by rememberSaveable { mutableStateOf(false) }
-    val pokemon = (state as? UiState.Success)?.data
+    val pokemon = if (state is UiState.Success) state.data else null
 
     // sin topBar en el Scaffold: el encabezado de color va detras de la barra
     Scaffold(snackbarHost = { SnackbarHost(snackbarHostState) }) { padding ->

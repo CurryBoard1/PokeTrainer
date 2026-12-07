@@ -48,7 +48,6 @@ import com.example.poketrainer.R
 import com.example.poketrainer.data.remote.dto.PokemonDto
 import com.example.poketrainer.data.remote.dto.TrainerDto
 import com.example.poketrainer.ui.UiState
-import com.example.poketrainer.ui.UiText
 import com.example.poketrainer.ui.components.ErrorView
 import com.example.poketrainer.ui.components.InitialsAvatar
 import com.example.poketrainer.ui.components.LevelBadge
@@ -289,7 +288,7 @@ private fun TrainerDetailPreview() {
 private fun TrainerNotFoundPreview() {
     PokeTrainerTheme {
         TrainerDetailContent(
-            state = UiState.Error(UiText.Res(R.string.trainer_not_found), 404),
+            state = UiState.Error("Entrenador no encontrado", 404),
             isMe = false,
             onBack = {},
             onRetry = {},

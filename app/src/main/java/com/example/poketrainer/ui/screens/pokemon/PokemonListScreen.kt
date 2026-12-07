@@ -48,7 +48,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -81,10 +80,9 @@ fun PokemonListScreen(
     val types by viewModel.types.collectAsStateWithLifecycle()
     val selectedType by viewModel.selectedType.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
-    val resources = LocalResources.current
 
     LaunchedEffect(Unit) {
-        viewModel.messages.collect { snackbarHostState.showSnackbar(it.asString(resources)) }
+        viewModel.messages.collect { snackbarHostState.showSnackbar(it) }
     }
 
     PokemonListContent(
@@ -212,7 +210,8 @@ fun PokemonListContent(
         }
     }
 
-    toRelease?.let { pokemon ->
+    val pokemon = toRelease
+    if (pokemon != null) {
         ConfirmDialog(
             icon = Icons.Outlined.CatchingPokemon,
             title = stringResource(R.string.team_release_title, pokemon.nombre),

@@ -45,7 +45,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
@@ -71,11 +70,10 @@ fun ProfileScreen(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
-    val resources = LocalResources.current
     val context = LocalContext.current
 
     LaunchedEffect(Unit) {
-        viewModel.messages.collect { snackbarHostState.showSnackbar(it.asString(resources)) }
+        viewModel.messages.collect { snackbarHostState.showSnackbar(it) }
     }
     LaunchedEffect(state.sessionClosed) {
         if (state.sessionClosed) {
@@ -187,9 +185,9 @@ private fun ProfileForm(
 ) {
     val trainer = state.trainer ?: return
     val enabled = !state.isSaving
-    val nameError = state.fieldErrors["name"]?.asString()
-    val emailError = state.fieldErrors["email"]?.asString()
-    val regionError = state.fieldErrors["region"]?.asString()
+    val nameError = state.fieldErrors["name"]
+    val emailError = state.fieldErrors["email"]
+    val regionError = state.fieldErrors["region"]
 
     Column(
         modifier = modifier
@@ -257,7 +255,7 @@ private fun ProfileForm(
             }
         }
         state.errorMessage?.let {
-            Text(it.asString(), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
+            Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
         }
 
         OutlinedButton(onClick = onLogoutClick, enabled = enabled, modifier = Modifier.fillMaxWidth()) {

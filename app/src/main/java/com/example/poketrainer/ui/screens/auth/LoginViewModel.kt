@@ -7,11 +7,9 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.poketrainer.PokeTrainerApp
-import com.example.poketrainer.R
 import com.example.poketrainer.data.ApiResult
 import com.example.poketrainer.data.repository.AuthRepository
-import com.example.poketrainer.ui.UiText
-import com.example.poketrainer.ui.toUiText
+import com.example.poketrainer.ui.toMessage
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -22,8 +20,8 @@ data class LoginUiState(
     val email: String = "",
     val password: String = "",
     val isLoading: Boolean = false,
-    val errorMessage: UiText? = null, // 401, 429 o sin internet
-    val fieldErrors: Map<String, UiText> = emptyMap(), // "email" / "password"
+    val errorMessage: String? = null, // 401, 429 o sin internet
+    val fieldErrors: Map<String, String> = emptyMap(), // "email" / "password"
     val isLoggedIn: Boolean = false, // cuando es true la pantalla navega
 )
 
@@ -47,12 +45,12 @@ class LoginViewModel(private val authRepository: AuthRepository) : ViewModel() {
 
         // primero se valida aqui, sin llamar a la API
         val email = state.email.trim()
-        val errors = mutableMapOf<String, UiText>()
+        val errors = mutableMapOf<String, String>()
         if (!Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
-            errors["email"] = UiText.Res(R.string.error_email_invalido)
+            errors["email"] = "Escribe un email válido"
         }
         if (state.password.isEmpty()) {
-            errors["password"] = UiText.Res(R.string.error_password_vacia)
+            errors["password"] = "Escribe tu contraseña"
         }
         if (errors.isNotEmpty()) {
             _uiState.update { it.copy(fieldErrors = errors, errorMessage = null) }
@@ -68,7 +66,7 @@ class LoginViewModel(private val authRepository: AuthRepository) : ViewModel() {
                 is ApiResult.Error -> {
                     // 422: los errores van debajo de cada campo
                     val fieldErrors = result.fieldErrors
-                        .mapNotNull { (campo, mensajes) -> mensajes.firstOrNull()?.let { campo to UiText.Plain(it) } }
+                        .mapNotNull { (campo, mensajes) -> mensajes.firstOrNull()?.let { campo to it } }
                         .toMap()
                     _uiState.update {
                         it.copy(
@@ -83,10 +81,10 @@ class LoginViewModel(private val authRepository: AuthRepository) : ViewModel() {
     }
 
     // en el login un 401 no es sesion expirada, es correo o contraseña mal
-    private fun loginMessage(error: ApiResult.Error, hasFieldErrors: Boolean): UiText? = when {
-        error.code == 401 -> error.message?.let { UiText.Plain(it) } ?: UiText.Res(R.string.error_credenciales)
+    private fun loginMessage(error: ApiResult.Error, hasFieldErrors: Boolean): String? = when {
+        error.code == 401 -> error.message ?: "Las credenciales proporcionadas son incorrectas."
         error.code == 422 && hasFieldErrors -> null // ya salen en cada campo
-        else -> error.toUiText()
+        else -> error.toMessage()
     }
 
     companion object {

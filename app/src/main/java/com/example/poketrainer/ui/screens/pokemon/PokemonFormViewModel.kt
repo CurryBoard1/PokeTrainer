@@ -6,14 +6,12 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.poketrainer.PokeTrainerApp
-import com.example.poketrainer.R
 import com.example.poketrainer.data.ApiResult
 import com.example.poketrainer.data.remote.dto.PokemonDto
 import com.example.poketrainer.data.remote.dto.StorePokemonRequest
 import com.example.poketrainer.data.remote.dto.UpdatePokemonRequest
 import com.example.poketrainer.data.repository.PokemonRepository
-import com.example.poketrainer.ui.UiText
-import com.example.poketrainer.ui.toUiText
+import com.example.poketrainer.ui.toMessage
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -32,11 +30,11 @@ data class PokemonFormUiState(
     val nivel: Int = MIN_LEVEL,
     val original: PokemonDto? = null,
     val isLoadingPokemon: Boolean = false, // solo editar: esperando el GET
-    val loadError: UiText? = null,
+    val loadError: String? = null,
     val loadErrorCode: Int? = null,
     val isLoading: Boolean = false, // guardando
-    val errorMessage: UiText? = null,
-    val fieldErrors: Map<String, UiText> = emptyMap(),
+    val errorMessage: String? = null,
+    val fieldErrors: Map<String, String> = emptyMap(),
     val savedPokemonId: Int? = null,
     val mustClose: Boolean = false, // 403 al editar
 ) {
@@ -70,19 +68,24 @@ class PokemonFormViewModel(
                     }
                 }
                 is ApiResult.Error -> _uiState.update {
-                    it.copy(isLoadingPokemon = false, loadError = result.toUiText(), loadErrorCode = result.code)
+                    it.copy(isLoadingPokemon = false, loadError = result.toMessage(), loadErrorCode = result.code)
                 }
             }
         }
     }
 
-    fun onNombreChange(value: String) = edit("nombre") { it.copy(nombre = value) }
-    fun onTipoChange(value: String) = edit("tipo") { it.copy(tipo = value) }
-    fun onNivelChange(value: Int) = edit("nivel") { it.copy(nivel = value.coerceIn(MIN_LEVEL, MAX_LEVEL)) }
-
     // al escribir en un campo se le quita su error
-    private fun edit(field: String, change: (PokemonFormUiState) -> PokemonFormUiState) {
-        _uiState.update { change(it).copy(fieldErrors = it.fieldErrors - field, errorMessage = null) }
+    fun onNombreChange(value: String) {
+        _uiState.update { it.copy(nombre = value, fieldErrors = it.fieldErrors - "nombre", errorMessage = null) }
+    }
+
+    fun onTipoChange(value: String) {
+        _uiState.update { it.copy(tipo = value, fieldErrors = it.fieldErrors - "tipo", errorMessage = null) }
+    }
+
+    fun onNivelChange(value: Int) {
+        val nivel = value.coerceIn(MIN_LEVEL, MAX_LEVEL)
+        _uiState.update { it.copy(nivel = nivel, fieldErrors = it.fieldErrors - "nivel", errorMessage = null) }
     }
 
     fun save() {
@@ -92,13 +95,13 @@ class PokemonFormViewModel(
 
         val nombre = state.nombre.trim()
         val tipo = state.tipo.trim()
-        val errors = mutableMapOf<String, UiText>()
+        val errors = mutableMapOf<String, String>()
         if (nombre.isEmpty()) {
-            errors["nombre"] = UiText.Res(R.string.error_pokemon_nombre_vacio)
+            errors["nombre"] = "Escribe el nombre del Pokémon"
         } else if (nombre.length > 255) {
-            errors["nombre"] = UiText.Res(R.string.error_nombre_largo)
+            errors["nombre"] = "El nombre no puede pasar de 255 caracteres"
         }
-        if (tipo.isEmpty()) errors["tipo"] = UiText.Res(R.string.error_tipo_vacio)
+        if (tipo.isEmpty()) errors["tipo"] = "Escribe el tipo del Pokémon"
         if (errors.isNotEmpty()) {
             _uiState.update { it.copy(fieldErrors = errors) }
             return
@@ -116,8 +119,8 @@ class PokemonFormViewModel(
                 val p = result.data
                 // si pokeapi conoce al pokemon el server cambia el tipo por el real
                 val tipoCambio = !p.tipo.equals(tipo, ignoreCase = true)
-                val msg = if (tipoCambio) R.string.msg_captured_type_updated else R.string.msg_captured
-                PokemonMessages.send(UiText.Res(msg, listOf(p.nombre)))
+                val msg = if (tipoCambio) "¡Capturaste a ${p.nombre}! Tipo actualizado desde PokéAPI" else "¡Capturaste a ${p.nombre}!"
+                PokemonMessages.pending = msg
                 _uiState.update { it.copy(isLoading = false, savedPokemonId = p.id) }
             }
             is ApiResult.Error -> showError(result)
@@ -127,18 +130,18 @@ class PokemonFormViewModel(
     private suspend fun update(id: Int, state: PokemonFormUiState, nombre: String, tipo: String) {
         // solo lo que cambio; lo demas va en null y gson no lo manda
         val body = UpdatePokemonRequest(
-            nombre = nombre.takeIf { state.nombreChanged },
-            tipo = tipo.takeIf { state.tipoChanged },
-            nivel = state.nivel.takeIf { state.nivelChanged },
+            nombre = if (state.nombreChanged) nombre else null,
+            tipo = if (state.tipoChanged) tipo else null,
+            nivel = if (state.nivelChanged) state.nivel else null,
         )
         when (val result = repository.update(id, body)) {
             is ApiResult.Success -> {
-                PokemonMessages.send(UiText.Res(R.string.msg_changes_saved))
+                PokemonMessages.pending = "Cambios guardados"
                 _uiState.update { it.copy(isLoading = false, savedPokemonId = id) }
             }
             is ApiResult.Error -> {
                 if (result.code == 403) {
-                    PokemonMessages.send(UiText.Res(R.string.error_editar_ajeno))
+                    PokemonMessages.pending = "No puedes editar un Pokémon de otro entrenador"
                     _uiState.update { it.copy(isLoading = false, mustClose = true) }
                 } else {
                     showError(result)
@@ -149,14 +152,16 @@ class PokemonFormViewModel(
 
     // 422: cada mensaje va debajo de su campo (nombre, tipo, nivel)
     private fun showError(result: ApiResult.Error) {
-        val fieldErrors = result.fieldErrors
-            .mapNotNull { (campo, mensajes) -> mensajes.firstOrNull()?.let { campo to UiText.Plain(it) } }
-            .toMap()
+        val fieldErrors = mutableMapOf<String, String>()
+        for (campo in listOf("nombre", "tipo", "nivel")) {
+            val mensaje = result.fieldError(campo)
+            if (mensaje != null) fieldErrors[campo] = mensaje
+        }
         _uiState.update {
             it.copy(
                 isLoading = false,
                 fieldErrors = fieldErrors,
-                errorMessage = if (fieldErrors.isNotEmpty()) null else result.toUiText(),
+                errorMessage = if (fieldErrors.isNotEmpty()) null else result.toMessage(),
             )
         }
     }

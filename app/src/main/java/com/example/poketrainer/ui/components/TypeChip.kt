@@ -29,7 +29,7 @@ fun TypeChip(type: String, modifier: Modifier = Modifier) {
         contentColor = textColor,
     ) {
         Text(
-            text = known?.let { stringResource(it.label) } ?: type,
+            text = if (known != null) stringResource(known.label) else type,
             style = MaterialTheme.typography.labelMedium,
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
         )

@@ -2,13 +2,11 @@ package com.example.poketrainer.ui.screens.pokemon
 
 import com.example.poketrainer.FakePokeApiService
 import com.example.poketrainer.MainDispatcherRule
-import com.example.poketrainer.R
 import com.example.poketrainer.data.remote.dto.StorePokemonRequest
 import com.example.poketrainer.data.remote.dto.UpdatePokemonRequest
 import com.example.poketrainer.data.repository.PokemonRepository
 import com.example.poketrainer.httpError
 import com.example.poketrainer.pokemon
-import com.example.poketrainer.ui.UiText
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -25,7 +23,9 @@ class PokemonFormViewModelTest {
     private val repository = PokemonRepository(api)
 
     @Before
-    fun limpiarMensajes() = PokemonMessages.clear()
+    fun limpiarMensajes() {
+        PokemonMessages.pending = null
+    }
 
     private fun capturar() = PokemonFormViewModel(repository, editId = null)
 
@@ -36,7 +36,7 @@ class PokemonFormViewModelTest {
 
         vm.save()
 
-        assertEquals(UiText.Res(R.string.error_pokemon_nombre_vacio), vm.uiState.value.fieldErrors["nombre"])
+        assertEquals("Escribe el nombre del Pokémon", vm.uiState.value.fieldErrors["nombre"])
         assertEquals(0, api.calls)
     }
 
@@ -47,7 +47,7 @@ class PokemonFormViewModelTest {
 
         vm.save()
 
-        assertEquals(UiText.Res(R.string.error_tipo_vacio), vm.uiState.value.fieldErrors["tipo"])
+        assertEquals("Escribe el tipo del Pokémon", vm.uiState.value.fieldErrors["tipo"])
         assertEquals(0, api.calls)
     }
 
@@ -73,8 +73,8 @@ class PokemonFormViewModelTest {
         assertEquals(StorePokemonRequest("Pikachu", "electric", 12), api.lastStore)
         assertEquals(100, vm.uiState.value.savedPokemonId)
         assertEquals(
-            UiText.Res(R.string.msg_captured, listOf("Pikachu")),
-            PokemonMessages.messages.replayCache.last(),
+            "¡Capturaste a Pikachu!",
+            PokemonMessages.pending,
         )
     }
 
@@ -88,8 +88,8 @@ class PokemonFormViewModelTest {
         vm.save()
 
         assertEquals(
-            UiText.Res(R.string.msg_captured_type_updated, listOf("Bulbasaur")),
-            PokemonMessages.messages.replayCache.last(),
+            "¡Capturaste a Bulbasaur! Tipo actualizado desde PokéAPI",
+            PokemonMessages.pending,
         )
     }
 
@@ -106,7 +106,7 @@ class PokemonFormViewModelTest {
         vm.save()
 
         val state = vm.uiState.value
-        assertEquals(UiText.Plain("The nivel field must not be greater than 100."), state.fieldErrors["nivel"])
+        assertEquals("The nivel field must not be greater than 100.", state.fieldErrors["nivel"])
         assertNull(state.savedPokemonId)
     }
 
@@ -146,6 +146,6 @@ class PokemonFormViewModelTest {
         vm.save()
 
         assertTrue(vm.uiState.value.mustClose)
-        assertEquals(UiText.Res(R.string.error_editar_ajeno), PokemonMessages.messages.replayCache.last())
+        assertEquals("No puedes editar un Pokémon de otro entrenador", PokemonMessages.pending)
     }
 }

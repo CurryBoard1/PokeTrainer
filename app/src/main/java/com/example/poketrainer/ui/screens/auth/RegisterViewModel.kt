@@ -7,12 +7,10 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.poketrainer.PokeTrainerApp
-import com.example.poketrainer.R
 import com.example.poketrainer.data.ApiResult
 import com.example.poketrainer.data.remote.dto.RegisterRequest
 import com.example.poketrainer.data.repository.AuthRepository
-import com.example.poketrainer.ui.UiText
-import com.example.poketrainer.ui.toUiText
+import com.example.poketrainer.ui.toMessage
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -26,8 +24,8 @@ data class RegisterUiState(
     val password: String = "",
     val passwordConfirmation: String = "",
     val isLoading: Boolean = false,
-    val errorMessage: UiText? = null,
-    val fieldErrors: Map<String, UiText> = emptyMap(),
+    val errorMessage: String? = null,
+    val fieldErrors: Map<String, String> = emptyMap(),
     val isRegistered: Boolean = false,
 ) {
     val passwordsMatch: Boolean
@@ -57,20 +55,20 @@ class RegisterViewModel(private val authRepository: AuthRepository) : ViewModel(
 
         val name = state.name.trim()
         val email = state.email.trim()
-        val errors = mutableMapOf<String, UiText>()
+        val errors = mutableMapOf<String, String>()
         if (name.isEmpty()) {
-            errors["name"] = UiText.Res(R.string.error_nombre_vacio)
+            errors["name"] = "Escribe tu nombre"
         } else if (name.length > 255) {
-            errors["name"] = UiText.Res(R.string.error_nombre_largo)
+            errors["name"] = "El nombre no puede pasar de 255 caracteres"
         }
         if (!Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
-            errors["email"] = UiText.Res(R.string.error_email_invalido)
+            errors["email"] = "Escribe un email válido"
         }
         if (state.password.length < 8) {
-            errors["password"] = UiText.Res(R.string.error_password_corta)
+            errors["password"] = "La contraseña debe tener al menos 8 caracteres"
         }
         if (state.password != state.passwordConfirmation) {
-            errors["password_confirmation"] = UiText.Res(R.string.error_password_no_coincide)
+            errors["password_confirmation"] = "Las contraseñas no coinciden"
         }
         if (errors.isNotEmpty()) {
             _uiState.update { it.copy(fieldErrors = errors, errorMessage = null) }
@@ -94,13 +92,13 @@ class RegisterViewModel(private val authRepository: AuthRepository) : ViewModel(
                 is ApiResult.Error -> {
                     // 422, ej. "The email has already been taken." debajo del email
                     val fieldErrors = result.fieldErrors
-                        .mapNotNull { (campo, mensajes) -> mensajes.firstOrNull()?.let { campo to UiText.Plain(it) } }
+                        .mapNotNull { (campo, mensajes) -> mensajes.firstOrNull()?.let { campo to it } }
                         .toMap()
                     _uiState.update {
                         it.copy(
                             isLoading = false,
                             fieldErrors = fieldErrors,
-                            errorMessage = if (fieldErrors.isNotEmpty()) null else result.toUiText(),
+                            errorMessage = if (fieldErrors.isNotEmpty()) null else result.toMessage(),
                         )
                     }
                 }

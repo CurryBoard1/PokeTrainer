@@ -50,7 +50,6 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.poketrainer.R
-import com.example.poketrainer.ui.UiText
 import com.example.poketrainer.ui.components.PasswordField
 import com.example.poketrainer.ui.components.RegionDropdown
 import com.example.poketrainer.ui.theme.PokeTrainerTheme
@@ -95,15 +94,15 @@ fun RegisterContent(
     onRegisterClick: () -> Unit,
 ) {
     val focusManager = LocalFocusManager.current
-    val nameError = state.fieldErrors["name"]?.asString()
-    val emailError = state.fieldErrors["email"]?.asString()
-    val regionError = state.fieldErrors["region"]?.asString()
-    val passwordError = state.fieldErrors["password"]?.asString()
+    val nameError = state.fieldErrors["name"]
+    val emailError = state.fieldErrors["email"]
+    val regionError = state.fieldErrors["region"]
+    val passwordError = state.fieldErrors["password"]
     // el error de "no coinciden" sale mientras escribes, no hasta que le des al boton
     val noCoinciden = state.passwordConfirmation.isNotEmpty() && !state.passwordsMatch
-    val confirmationError = state.fieldErrors["password_confirmation"]?.asString()
+    val confirmationError = state.fieldErrors["password_confirmation"]
         ?: if (noCoinciden) stringResource(R.string.error_password_no_coincide) else null
-    val generalError = state.errorMessage?.asString()
+    val generalError = state.errorMessage
     val enabled = !state.isLoading
 
     Scaffold(
@@ -250,7 +249,7 @@ private fun RegisterPreview() {
                 email = "misty@example.com",
                 password = "starmie1",
                 passwordConfirmation = "starmie1",
-                fieldErrors = mapOf("email" to UiText.Plain("The email has already been taken.")),
+                fieldErrors = mapOf("email" to "The email has already been taken."),
             ),
             onBack = {},
             onNameChange = {},

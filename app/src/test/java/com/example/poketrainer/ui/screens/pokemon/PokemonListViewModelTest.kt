@@ -2,11 +2,9 @@ package com.example.poketrainer.ui.screens.pokemon
 
 import com.example.poketrainer.FakePokeApiService
 import com.example.poketrainer.MainDispatcherRule
-import com.example.poketrainer.R
 import com.example.poketrainer.data.repository.PokemonRepository
 import com.example.poketrainer.pokemon
 import com.example.poketrainer.ui.UiState
-import com.example.poketrainer.ui.UiText
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -43,13 +41,13 @@ class PokemonListViewModelTest {
 
         val vm = PokemonListViewModel(repository)
 
-        assertEquals(UiState.Error(UiText.Res(R.string.error_sin_conexion), null), vm.uiState.value)
+        assertEquals(UiState.Error("Sin conexión con el servidor. Revisa tu red o la URL.", null), vm.uiState.value)
     }
 
     @Test
     fun `liberar lo quita de la lista sin recargar y avisa`() = runTest {
         val vm = PokemonListViewModel(repository)
-        val mensajes = mutableListOf<UiText>()
+        val mensajes = mutableListOf<String>()
         backgroundScope.launch(mainRule.dispatcher) { vm.messages.collect { mensajes += it } }
         val llamadasAntes = api.calls
 
@@ -57,7 +55,7 @@ class PokemonListViewModelTest {
 
         assertEquals(listOf("Bulbasaur", "Vulpix"), lista(vm).map { it.nombre })
         assertEquals(2, vm.total.value)
-        assertEquals(UiText.Res(R.string.team_released, listOf("Charmander")), mensajes.single())
+        assertEquals("Charmander fue liberado", mensajes.single())
         // solo el DELETE, no se vuelve a pedir la lista
         assertEquals(llamadasAntes + 1, api.calls)
     }

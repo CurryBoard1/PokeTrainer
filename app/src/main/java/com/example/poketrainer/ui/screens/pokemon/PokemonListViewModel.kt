@@ -6,15 +6,13 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.poketrainer.PokeTrainerApp
-import com.example.poketrainer.R
 import com.example.poketrainer.data.ApiResult
 import com.example.poketrainer.data.remote.dto.PokemonDto
 import com.example.poketrainer.data.repository.PokemonChange
 import com.example.poketrainer.data.repository.PokemonRepository
 import com.example.poketrainer.ui.UiState
-import com.example.poketrainer.ui.UiText
 import com.example.poketrainer.ui.toUiState
-import com.example.poketrainer.ui.toUiText
+import com.example.poketrainer.ui.toMessage
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -66,8 +64,8 @@ class PokemonListViewModel(private val repository: PokemonRepository) : ViewMode
     val isRefreshing: StateFlow<Boolean> = _isRefreshing.asStateFlow()
 
     // mensajes de una sola vez para el Snackbar
-    private val _messages = MutableSharedFlow<UiText>()
-    val messages: SharedFlow<UiText> = _messages.asSharedFlow()
+    private val _messages = MutableSharedFlow<String>()
+    val messages: SharedFlow<String> = _messages.asSharedFlow()
 
     init {
         load()
@@ -120,7 +118,7 @@ class PokemonListViewModel(private val repository: PokemonRepository) : ViewMode
                         }
                     }
                 }
-                is ApiResult.Error -> _messages.emit(result.toUiText())
+                is ApiResult.Error -> _messages.emit(result.toMessage())
             }
             _isLoadingMore.value = false
         }
@@ -130,8 +128,8 @@ class PokemonListViewModel(private val repository: PokemonRepository) : ViewMode
         viewModelScope.launch {
             when (val result = repository.delete(pokemon.id)) {
                 // no se quita aqui: llega PokemonChange.Released y removeLocal lo hace
-                is ApiResult.Success -> _messages.emit(UiText.Res(R.string.team_released, listOf(pokemon.nombre)))
-                is ApiResult.Error -> _messages.emit(result.toUiText())
+                is ApiResult.Success -> _messages.emit("${pokemon.nombre} fue liberado")
+                is ApiResult.Error -> _messages.emit(result.toMessage())
             }
         }
     }
@@ -149,7 +147,7 @@ class PokemonListViewModel(private val repository: PokemonRepository) : ViewMode
                 if (_uiState.value !is UiState.Success) {
                     _uiState.value = result.toUiState()
                 } else {
-                    _messages.emit(result.toUiText())
+                    _messages.emit(result.toMessage())
                 }
             }
         }

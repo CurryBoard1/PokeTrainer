@@ -6,14 +6,12 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.poketrainer.PokeTrainerApp
-import com.example.poketrainer.R
 import com.example.poketrainer.data.ApiResult
 import com.example.poketrainer.data.local.TokenManager
 import com.example.poketrainer.data.remote.dto.TrainerDto
 import com.example.poketrainer.data.repository.PokemonRepository
 import com.example.poketrainer.data.repository.TrainerRepository
 import com.example.poketrainer.ui.UiState
-import com.example.poketrainer.ui.UiText
 import com.example.poketrainer.ui.toUiState
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -60,7 +58,7 @@ class TrainerDetailViewModel(
             is ApiResult.Error -> {
                 if (_uiState.value is UiState.Success) return
                 _uiState.value = if (result.code == 404) {
-                    UiState.Error(UiText.Res(R.string.trainer_not_found), 404)
+                    UiState.Error("Entrenador no encontrado", 404)
                 } else {
                     result.toUiState()
                 }

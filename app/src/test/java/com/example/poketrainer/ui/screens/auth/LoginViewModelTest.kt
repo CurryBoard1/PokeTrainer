@@ -3,11 +3,9 @@ package com.example.poketrainer.ui.screens.auth
 import android.app.Application
 import com.example.poketrainer.FakePokeApiService
 import com.example.poketrainer.MainDispatcherRule
-import com.example.poketrainer.R
 import com.example.poketrainer.data.local.TokenManager
 import com.example.poketrainer.data.repository.AuthRepository
 import com.example.poketrainer.httpError
-import com.example.poketrainer.ui.UiText
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
@@ -48,7 +46,7 @@ class LoginViewModelTest {
 
         vm.login()
 
-        assertEquals(UiText.Res(R.string.error_email_invalido), vm.uiState.value.fieldErrors["email"])
+        assertEquals("Escribe un email válido", vm.uiState.value.fieldErrors["email"])
         assertEquals(0, api.calls)
     }
 
@@ -58,7 +56,7 @@ class LoginViewModelTest {
 
         vm.login()
 
-        assertEquals(UiText.Res(R.string.error_password_vacia), vm.uiState.value.fieldErrors["password"])
+        assertEquals("Escribe tu contraseña", vm.uiState.value.fieldErrors["password"])
         assertEquals(0, api.calls)
     }
 
@@ -81,7 +79,7 @@ class LoginViewModelTest {
         vm.login()
 
         val state = vm.uiState.value
-        assertEquals(UiText.Plain("Las credenciales proporcionadas son incorrectas."), state.errorMessage)
+        assertEquals("Las credenciales proporcionadas son incorrectas.", state.errorMessage)
         assertTrue(!state.isLoggedIn)
     }
 
@@ -92,7 +90,7 @@ class LoginViewModelTest {
 
         vm.login()
 
-        assertEquals(UiText.Res(R.string.error_demasiados_intentos), vm.uiState.value.errorMessage)
+        assertEquals("Demasiados intentos, espera un minuto", vm.uiState.value.errorMessage)
     }
 
     @Test
@@ -103,7 +101,7 @@ class LoginViewModelTest {
         vm.login()
 
         val state = vm.uiState.value
-        assertEquals(UiText.Res(R.string.error_sin_conexion), state.errorMessage)
+        assertEquals("Sin conexión con el servidor. Revisa tu red o la URL.", state.errorMessage)
         assertTrue(!state.isLoading)
         assertNull(state.fieldErrors["email"])
     }

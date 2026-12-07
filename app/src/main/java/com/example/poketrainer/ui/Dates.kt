@@ -11,10 +11,16 @@ private val dayFormat = DateTimeFormatter.ofPattern("dd/MM/yyyy")
 private val monthFormat = DateTimeFormatter.ofPattern("MM/yyyy")
 
 // "Capturado" en el detalle del pokemon
-fun formatDate(apiDate: String?): String = parse(apiDate)?.format(dayFormat).orEmpty()
+fun formatDate(apiDate: String?): String {
+    val date = parse(apiDate) ?: return ""
+    return date.format(dayFormat)
+}
 
 // "Entrenador desde" en el perfil
-fun formatMonthYear(apiDate: String?): String = parse(apiDate)?.format(monthFormat).orEmpty()
+fun formatMonthYear(apiDate: String?): String {
+    val date = parse(apiDate) ?: return ""
+    return date.format(monthFormat)
+}
 
 private fun parse(apiDate: String?): ZonedDateTime? {
     if (apiDate.isNullOrBlank()) return null

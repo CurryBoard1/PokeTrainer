@@ -20,14 +20,13 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.poketrainer.R
-import com.example.poketrainer.ui.UiText
 import com.example.poketrainer.ui.theme.PokeTrainerTheme
 
 // message es el de UiState.Error. normalmente onAction vuelve a cargar,
 // pero en un 404 pasa actionLabel = R.string.action_back y onAction = regresar
 @Composable
 fun ErrorView(
-    message: UiText,
+    message: String,
     onAction: () -> Unit,
     modifier: Modifier = Modifier,
     @StringRes actionLabel: Int = R.string.action_retry,
@@ -46,7 +45,7 @@ fun ErrorView(
             modifier = Modifier.size(64.dp),
         )
         Text(
-            text = message.asString(),
+            text = message,
             style = MaterialTheme.typography.bodyLarge,
             textAlign = TextAlign.Center,
         )
@@ -60,6 +59,6 @@ fun ErrorView(
 @Composable
 private fun ErrorViewPreview() {
     PokeTrainerTheme {
-        ErrorView(message = UiText.Res(R.string.error_sin_conexion), onAction = {})
+        ErrorView(message = "Sin conexión con el servidor. Revisa tu red o la URL.", onAction = {})
     }
 }

@@ -76,7 +76,8 @@ fun PokemonFormScreen(
     val state by viewModel.uiState.collectAsStateWithLifecycle()
 
     LaunchedEffect(state.savedPokemonId) {
-        state.savedPokemonId?.let(onSaved)
+        val id = state.savedPokemonId
+        if (id != null) onSaved(id)
     }
     LaunchedEffect(state.mustClose) {
         if (state.mustClose) onClose()
@@ -85,7 +86,7 @@ fun PokemonFormScreen(
     PokemonFormContent(
         state = state,
         onClose = onClose,
-        onRetryLoad = { editId?.let(viewModel::loadPokemon) },
+        onRetryLoad = { if (editId != null) viewModel.loadPokemon(editId) },
         onNombreChange = viewModel::onNombreChange,
         onTipoChange = viewModel::onTipoChange,
         onNivelChange = viewModel::onNivelChange,
@@ -180,9 +181,12 @@ private fun FormFields(
 ) {
     val enabled = !state.isLoading
     val modified = stringResource(R.string.form_modified)
-    val nombreError = state.fieldErrors["nombre"]?.asString()
-    val tipoError = state.fieldErrors["tipo"]?.asString()
-    val nivelError = state.fieldErrors["nivel"]?.asString()
+    val nombreError = state.fieldErrors["nombre"]
+    val tipoError = state.fieldErrors["tipo"]
+    val nivelError = state.fieldErrors["nivel"]
+    // abajo del campo sale el error y si no hay, "Modificado" cuando se cambio
+    val nombreSupport = nombreError ?: if (state.nombreChanged) modified else null
+    val tipoSupport = tipoError ?: if (state.tipoChanged) modified else null
 
     Column(
         modifier = modifier
@@ -199,7 +203,7 @@ private fun FormFields(
             singleLine = true,
             enabled = enabled,
             isError = nombreError != null,
-            supportingText = (nombreError ?: modified.takeIf { state.nombreChanged })?.let { { Text(it) } },
+            supportingText = nombreSupport?.let { { Text(it) } },
             trailingIcon = {
                 if (state.nombre.isNotEmpty() && enabled) {
                     IconButton(onClick = { onNombreChange("") }) {
@@ -222,7 +226,7 @@ private fun FormFields(
                 singleLine = true,
                 enabled = enabled,
                 isError = tipoError != null,
-                supportingText = (tipoError ?: modified.takeIf { state.tipoChanged })?.let { { Text(it) } },
+                supportingText = tipoSupport?.let { { Text(it) } },
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                 modifier = Modifier.fillMaxWidth(),
             )
@@ -265,7 +269,7 @@ private fun FormFields(
                 )
             }
             state.errorMessage?.let {
-                Text(it.asString(), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
+                Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
             }
         }
     }
